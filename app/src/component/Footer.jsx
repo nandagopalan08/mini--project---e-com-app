@@ -1,8 +1,16 @@
 import React from 'react'
-
+import {Container,Row,Col} from 'react-bootstrap'
 function Footer() {
   return (
-    <div>Footer</div>
+    <footer>
+      <Container>
+        <Row>
+          <Col className='text-center p-2'>
+          Copyright @right;
+          </Col>
+        </Row>
+      </Container>
+    </footer>
   )
 }
 
