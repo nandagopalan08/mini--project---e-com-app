@@ -6,7 +6,7 @@ function Footer() {
       <Container>
         <Row>
           <Col className='text-center p-2'>
-          Copyright @right;
+          Copyright @right; 2026
           </Col>
         </Row>
       </Container>
