@@ -1,83 +1,73 @@
 import React from "react";
 import products from "../../products";
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { Row, Col, Image, Button, Card, ListGroup } from "react-bootstrap";
-import { Link } from "react-router-dom";
-function ProductDetails({ match }) {
+
+function ProductDetails() {
   const { id } = useParams();
-  const product = products.find((p) => p._id === match.params.id);
+  const product = products.find((p) => p._id === id);
+
+  if (!product) {
+    return (
+      <>
+        <Link to="/" className="btn btn-dark my-3">
+          Go Back
+        </Link>
+        <h3>Product not found</h3>
+      </>
+    );
+  }
+
   return (
     <>
-      <Link to="/" classname="btn btn-dark my-3">
+      <Link to="/" className="btn btn-dark my-3">
         Go Back
       </Link>
       <Row>
         <Col md={6}>
-        <Image scr={product.image} alt={product.name} fluid></Image>
+          <Image src={product.image} alt={product.name} fluid />
         </Col>
         <Col md={3}>
-        <ListGroup variant='flush'>
-        <ListGroup.item>
-            <h3>{product.name}</h3>
-        </ListGroup.Item>
-        <ListGroup.item>
-            <h3>Rating :{product.rating} |No. of Review {product.numReviews}</h3>
-        </ListGroup.Item>
-        <ListGroup.item>
-            <h3>Description :{product.description}</h3>
-        </ListGroup>
-        <ListGroup.item>
-            <h3>Price :{product.price}</h3>
-        </ListGroup.Item>
-        </ListGroup>
+          <ListGroup variant="flush">
+            <ListGroup.Item>
+              <h3>{product.name}</h3>
+            </ListGroup.Item>
+            <ListGroup.Item>
+              Rating: {product.rating} | No. of Reviews: {product.numReviews}
+            </ListGroup.Item>
+            <ListGroup.Item>Price: Rs {product.price}</ListGroup.Item>
+            <ListGroup.Item>Description: {product.description}</ListGroup.Item>
+          </ListGroup>
         </Col>
         <Col md={3}>
-        <Card className="p-4">
+          <Card className="p-4">
             <ListGroup variant="flush">
-                <ListGroup.Item>
+              <ListGroup.Item>
                 <Row>
-                    <Col>Status</Col>
+                  <Col>Status</Col>
+                  <Col>{product.countInStock > 0 ? "In Stock" : "Out of Stock"}</Col>
                 </Row>
-                </ListGroup.Item>
-                <ListGroup.Item>
+              </ListGroup.Item>
+              <ListGroup.Item>
                 <Row>
-                    <Col>
-                    {product.countInStock>0?
-                    "IN Stock" : "Out of Stock"    
-                }
-                    </Col>
+                  <Col>Category</Col>
+                  <Col>{product.category}</Col>
                 </Row>
+              </ListGroup.Item>
+              <ListGroup.Item>
                 <Row>
-                <Col>Catogory</Col>
-                <Col>{product.category}</Col>
+                  <Col>Brand</Col>
+                  <Col>{product.brand}</Col>
                 </Row>
-                </ListGroup.Item>
-                <ListGroup.Item>
-                <Row>
-                <Col>Brand</Col>
-                <Col>{product.brand}</Col>
-
-                </Row>
-</ListGroup.Item>
-<ListGroup.Item>
-                <Row>
-                <Col>
-                <Button className="btn-block" disabled={product.countInStock==0}></Button>
-                
-                
-                </Col>
-                
-
-                </Row>
-</ListGroup.Item>
-
-
+              </ListGroup.Item>
+              <ListGroup.Item>
+                <Button className="w-100" disabled={product.countInStock === 0}>
+                  Add to Cart
+                </Button>
+              </ListGroup.Item>
             </ListGroup>
-
-
-        </Card>
+          </Card>
         </Col>
-
       </Row>
     </>
   );
