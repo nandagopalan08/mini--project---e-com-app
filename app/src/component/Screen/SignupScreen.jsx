@@ -1,6 +1,6 @@
-import { object } from "prop-types";
 import React, { useState } from "react";
 import { Form, Container, Button, Row, Col } from "react-bootstrap";
+
 function SignupScreen() {
   const [formValues, setFormValues] = useState({
     firstname: "",
@@ -13,102 +13,116 @@ function SignupScreen() {
     usertype: "",
     termAccepted: false,
   });
-  const [formErrors, setFormValues] = useState({
-    firstname: "",
-    lastname: "",
-    email: "",
-    password: "",
-    comfirmPassword: "",
-    phoneNumber: "",
-    gender: "",
-    usertype: "",
-    termAccepted: false,
+  
+  const [formErrors, setFormErrors] = useState({
+    firstname: null,
+    lastname: null,
+    email: null,
+    password: null,
+    comfirmPassword: null,
+    phoneNumber: null,
+    gender: null,
+    usertype: null,
+    termAccepted: null,
   });
+
+  const validateField = (name, value, password = formValues.password) => {
+    let errormassage = null;
+    switch (name) {
+      case "firstname":
+      case "lastname":
+        if (!value.trim()) {
+          errormassage = "This value is required";
+        }
+        break;
+      case "email":
+        if (!value) {
+          errormassage = "Email is required";
+        } else if (!/^\S+@\S+\.\S+$/.test(value)) {
+          errormassage = "Enter a valid email";
+        }
+        break;
+      case "password":
+        if (value.length < 6) {
+          errormassage = "Password must be at least 6 characters";
+        }
+        break;
+      case "comfirmPassword":
+        if (value !== password) {
+          errormassage = "Passwords do not match";
+        }
+        break;
+      case "phoneNumber":
+        if (!/^\d{10}$/.test(value)) {
+          errormassage = "Phone number must be 10 digits";
+        }
+        break;
+      case "gender":
+        if (!value) {
+          errormassage = "Select your gender";
+        }
+        break;
+      case "usertype":
+        if (!value) {
+          errormassage = "Select a user type";
+        }
+        break;
+      case "termAccepted":
+        if (!value) {
+          errormassage = "You must accept the condition";
+        }
+        break;
+      default:
+        break;
+    }
+    setFormErrors((prev) => ({ ...prev, [name]: errormassage }));
+  };
+
   const handleChage = (e) => {
-    const { name, value, type, checked } = e.terget;
-    const newValue = type == "checkbox" ? checked : value;
+    const { name, value, type, checked } = e.target;
+    const newValue = type === "checkbox" ? checked : value;
 
     setFormValues({
       ...formValues,
       [name]: newValue,
     });
-    setFormValues(name,value)
+    validateField(name, newValue);
+
+    // if the password changes, check the confirm password again
+    if (name === "password" && formValues.comfirmPassword) {
+      validateField("comfirmPassword", formValues.comfirmPassword, newValue);
+    }
   };
 
+  // valid = no error messages AND every field is filled
   const isFormvalid = () => {
     return (
-      object.values(formErrors).every((error) => error === null) &&
-      Object.values(formErrors).every(
-        (value) => value !== "" && value !== false,
-      )
+      Object.values(formErrors).every((error) => error === null) &&
+      Object.values(formValues).every((value) => value !== "" && value !== false)
     );
   };
 
-  const validateField = (name, value) => {
-    let errormassage = null;
-    switch (name) {
-      case "firstname":
-      case "lastname":
-        if (!value) {
-          errormassage = "this value is required ...";
-        }
-
-        break;
-      case "email":
-        if (!value) {
-          errormassage = "this value is required ...";
-        }
-        break;
-      case "password":
-        if (!value.length < 6) {
-          errormassage = "this value is required ...";
-        }
-        break;
-      case "comfirmPassword":
-        if (value !== formValues.password) {
-          errormassage = "this value is required ...";
-        }
-        break;
-        case "phonenumber":
-          if(!value || value.length<10){
-          errormassage="this value is required ..."
-        }
-        break
-        case "gender" :
-          if(!value){
-          errormassage="this value is required ..."
-        }
-        break
-        case "usertype":
-          if(!value){
-          errormassage="this value is required ..."
-        }
-        break
-        case "termAccepted" :
-          if(!value){
-          errormassage="this value is required ..."
-        }
-        break
-        default:
-          break
-
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (isFormvalid()) {
+      console.log("Signup data:", formValues);
     }
-    formErrors({
-      ...formErrors,
-      [name]:errormassage
-    })
   };
-
+  const getValidationClass = (name) => {
+    if (formValues[name] === "") return "";
+    return formErrors[name] ? "is-invalid" : "is-valid";
+  };
   return (
     <>
       <Container>
         <Row>
           <Col md="3"></Col>
           <Col md="6">
-            <Form>
+            <Form onSubmit={handleSubmit}>
               <br />
               <h3 className="text-center">Signup Here</h3>
-              <Form.Group controlId="firstname" classname="mt-3">
+
+              <Form.Group controlId="firstname" className="mt-3">
                 <Form.Label>FirstName :</Form.Label>
                 <Form.Control
                   type="text"
@@ -117,11 +131,14 @@ function SignupScreen() {
                   value={formValues.firstname}
                   onChange={handleChage}
                   isInvalid={!!formErrors.firstname}
-                  ></Form.Control>
-                  <Form.Control.Feedback type="invaild">{formErrors.firstname}</Form.Control.Feedback>
-                
+                  className={getValidationClass("firstname")}
+                />
+                <Form.Control.Feedback type="invalid">
+                  {formErrors.firstname}
+                </Form.Control.Feedback>
               </Form.Group>
-              <Form.Group controlId="lastname" classname="mt-3">
+
+              <Form.Group controlId="lastname" className="mt-3">
                 <Form.Label>LastName :</Form.Label>
                 <Form.Control
                   type="text"
@@ -130,64 +147,95 @@ function SignupScreen() {
                   value={formValues.lastname}
                   onChange={handleChage}
                   isInvalid={!!formErrors.lastname}
-                ></Form.Control>
+                  className={getValidationClass("lastname")}
+                />
+                <Form.Control.Feedback type="invalid">
+                  {formErrors.lastname}
+                </Form.Control.Feedback>
               </Form.Group>
-              <Form.Group controlId="email" classname="mt-3">
+
+              <Form.Group controlId="email" className="mt-3">
                 <Form.Label>E-mail :</Form.Label>
                 <Form.Control
-                  type="text"
+                  type="email"
                   placeholder="Enter your E-mail"
                   name="email"
                   value={formValues.email}
                   onChange={handleChage}
                   isInvalid={!!formErrors.email}
-                ></Form.Control>
+                  className={getValidationClass("email")}
+                />
+                <Form.Control.Feedback type="invalid">
+                  {formErrors.email}
+                </Form.Control.Feedback>
               </Form.Group>
-              <Form.Group controlId="password" classname="mt-3">
+
+              <Form.Group controlId="password" className="mt-3">
                 <Form.Label>Password :</Form.Label>
                 <Form.Control
-                  type="text"
+                  type="password"
                   placeholder="Enter your Password"
                   name="password"
                   value={formValues.password}
                   onChange={handleChage}
                   isInvalid={!!formErrors.password}
-                ></Form.Control>
+                  className={getValidationClass("password")}
+                />
+                <Form.Control.Feedback type="invalid">
+                  {formErrors.password}
+                </Form.Control.Feedback>
               </Form.Group>
-              <Form.Group controlId="comfirmPassword" classname="mt-3">
+
+              <Form.Group controlId="comfirmPassword" className="mt-3">
                 <Form.Label>Confirm Password :</Form.Label>
                 <Form.Control
-                  type="text"
+                  type="password"
                   placeholder="Comfirm Password"
                   name="comfirmPassword"
                   value={formValues.comfirmPassword}
                   onChange={handleChage}
                   isInvalid={!!formErrors.comfirmPassword}
-                ></Form.Control>
+                  className={getValidationClass("comfirmPassword")}
+                />
+                <Form.Control.Feedback type="invalid">
+                  {formErrors.comfirmPassword}
+                </Form.Control.Feedback>
               </Form.Group>
-              <Form.Group controlId="phoneNumber" classname="mt-3">
+
+              <Form.Group controlId="phoneNumber" className="mt-3">
                 <Form.Label>Phone number :</Form.Label>
                 <Form.Control
                   type="text"
-                  placeholder="Enter your Phone Number classname="
+                  placeholder="Enter your Phone Number"
                   name="phoneNumber"
                   value={formValues.phoneNumber}
                   onChange={handleChage}
                   isInvalid={!!formErrors.phoneNumber}
-                ></Form.Control>
+                  className={getValidationClass("phoneNumber")}
+                />
+                <Form.Control.Feedback type="invalid">
+                  {formErrors.phoneNumber}
+                </Form.Control.Feedback>
               </Form.Group>
 
-              <Form.Select
-                className="mt-3"
-                aria-label="select gender"
-                name="gender"
-                value={formValues.gender}
-                onChange={handleChage}
-              >
-                <option>Select Gender</option>
-                <option value="male">Male</option>
-                <option value="female">Female</option>
-              </Form.Select>
+<br />
+              <Form.Group controlId="gender">
+                <Form.Select
+                  aria-label="select gender"
+                  name="gender"
+                  value={formValues.gender}
+                  onChange={handleChage}
+                  isInvalid={!!formErrors.gender}
+                   className={getValidationClass("gender")}
+                >
+                  <option value="">Select Gender</option>
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                </Form.Select>
+                <Form.Control.Feedback type="invalid">
+                  {formErrors.gender}
+                </Form.Control.Feedback>
+              </Form.Group>
 
               <div key={`inline-radio`} className="mt-3">
                 <Form.Check
@@ -196,8 +244,11 @@ function SignupScreen() {
                   name="usertype"
                   type="radio"
                   id={`inline-radio-1`}
-                  value={formValues.usertype}
+                  value="student"
+                  checked={formValues.usertype === "student"}
                   onChange={handleChage}
+                  isInvalid={!!formErrors.usertype}
+                  className={getValidationClass("usertype")}
                 />
                 <Form.Check
                   inline
@@ -205,23 +256,33 @@ function SignupScreen() {
                   name="usertype"
                   type="radio"
                   id={`inline-radio-2`}
-                  value={formValues.usertype}
+                  value="professional"
+                  checked={formValues.usertype === "professional"}
                   onChange={handleChage}
+                  isInvalid={!!formErrors.usertype}
+                  className={getValidationClass("usertype")}
                 />
               </div>
+
               <Form.Group className="mb-3">
                 <Form.Check
-                  required
                   type="checkbox"
+                  id="termAccepted"
                   label="You must agree to the Condition"
                   name="termAccepted"
-                  value={formValues.termAccepted}
+                  checked={formValues.termAccepted}
                   onChange={handleChage}
+                  isInvalid={!!formErrors.termAccepted}
+                  feedback={formErrors.termAccepted}
+                  className={getValidationClass("termAccepted")}
+                  feedbackType="invalid"
                 />
               </Form.Group>
+
               <Button
                 className="mt-3"
                 variant="success"
+                type="submit"
                 disabled={!isFormvalid()}
               >
                 Register
